@@ -184,11 +184,28 @@ export default function Home() {
   const [authBusy, setAuthBusy] = useState(false);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const shouldAutoScrollRef = useRef(true);
   const orderStreamAbortRef = useRef<AbortController | null>(null);
   const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const updateAutoScroll = () => {
+      const chatEnd = chatEndRef.current;
+      if (!chatEnd) return;
+
+      const { bottom } = chatEnd.getBoundingClientRect();
+      const threshold = 140;
+      shouldAutoScrollRef.current =
+        bottom >= -threshold && bottom <= window.innerHeight + threshold;
+    };
+
+    window.addEventListener("scroll", updateAutoScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateAutoScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!shouldAutoScrollRef.current) return;
+    chatEndRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
   }, [messages, busy]);
 
   useEffect(() => {
