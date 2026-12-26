@@ -2,6 +2,9 @@
 
 Order food safely from **any MCP-capable AI assistant** (Claude Desktop, Cursor, MCP Inspector) or **Twiggy's own Gemini-powered Genie chat**.
 
+**Live demo:** [Twiggy Genie](https://twiggy-genie-p2x9.onrender.com) · **MCP endpoint:** [Streamable HTTP](https://twiggy-genie-p2x9.onrender.com/mcp)  
+The Render free instance may take 50 seconds or more to wake after inactivity.
+
 Built on the supplied **120-restaurant / 3,000-dish** dataset across 6 Indian cities with **MongoDB Atlas**, the **official `@modelcontextprotocol/sdk` Streamable HTTP transport**, and **Google Gemini** (`@google/genai`) tool calling.
 
 ## Architecture
