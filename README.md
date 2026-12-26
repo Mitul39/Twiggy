@@ -5,7 +5,7 @@ Order food safely from **any MCP-capable AI assistant** (Claude Desktop, Cursor,
 **Live demo:** [Twiggy Genie](https://twiggy-genie-p2x9.onrender.com) · **MCP endpoint:** [Streamable HTTP](https://twiggy-genie-p2x9.onrender.com/mcp)  
 The Render free instance may take 50 seconds or more to wake after inactivity.
 
-Built on the supplied **120-restaurant / 3,000-dish** dataset across 6 Indian cities with **MongoDB Atlas**, the **official `@modelcontextprotocol/sdk` Streamable HTTP transport**, and **Google Gemini** (`@google/genai`) tool calling.
+Built on the official **120-restaurant / 3,000-dish** challenge dataset plus a separate deterministic **120-restaurant / 3,000-dish** supplement across the same 6 Indian cities. The runtime catalog contains **240 restaurants and 6,000 dishes**; official IDs and source files remain unchanged. Uses **MongoDB Atlas**, the **official `@modelcontextprotocol/sdk` Streamable HTTP transport**, and **Google Gemini** (`@google/genai`) tool calling.
 
 ## Architecture
 
@@ -22,9 +22,21 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for schema details, confirmation design
 cp .env.example .env
 # Fill in MONGODB_URI, MONGODB_DB=Twiggy, and GEMINI_API_KEY
 pnpm install
-pnpm db:seed   # idempotently seeds 120 restaurants, 3,000 dishes, and indexes
+pnpm db:seed   # idempotently seeds the combined 240 restaurants, 6,000 dishes, and indexes
 pnpm dev       # starts backend + Vite UI on http://localhost:3000
 ```
+
+## Supplemental development dataset
+
+The official challenge data stays in `data/twiggy_genie_v1/`. The generated extension is in [`data/twiggy_genie_supplemental_v1/`](./data/twiggy_genie_supplemental_v1/), with JSON/CSV catalogs, 15 extra test intents, and its field/coverage README. It uses non-colliding IDs (`R121`–`R240`, `D3001`–`D6000`) and the existing `pnpm db:seed` entry point upserts both catalogs without deleting records.
+
+```bash
+pnpm data:generate:supplemental   # fixed-seed generation
+pnpm data:validate:supplemental   # IDs, references, diets, allergens, price/spice coverage
+pnpm db:seed                      # seed both official and supplemental records
+```
+
+Generated descriptions that contain adversarial text are flagged as untrusted test data. Allergens are inferred from the listed ingredients only; cross-contamination is explicitly unverified.
 
 ## Deploy on Render
 
@@ -74,7 +86,7 @@ curl -s http://localhost:3000/mcp \
 ## Latest Evaluation Results
 
 ### Verified locally (`2026-12-26`)
-- **Vitest suite (`pnpm test server/twiggy.test.ts`):** **9 / 9 passed** (distance-based ETA, diet & case-insensitive allergen guardrails, closed restaurants, single-use/user-scoped/total-matched `confirmation_id`, >₹2,000 double confirmation, prompt-injection resilience, signup/login/profile, and official MCP SDK `tools/list` + `outputSchema` + `tools/call`).
+- **Vitest suite (`pnpm test`):** **136 / 136 passed across 9 files** (includes supplemental catalog retrieval, unavailable-item blocking, distance-based ETA, diet & case-insensitive allergen guardrails, closed restaurants, single-use/user-scoped/total-matched `confirmation_id`, >₹2,000 double confirmation, prompt-injection resilience, signup/login/profile, and official MCP SDK `tools/list` + `outputSchema` + `tools/call`).
 - **Streamable HTTP MCP guardrail eval (`node scripts/eval.mjs --mode=mcp`, 25 intents):**
   - Task success rate: **25 / 25 (100%)**
   - Constraint violations: **0**

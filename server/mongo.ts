@@ -14,6 +14,8 @@ export interface RestaurantDoc {
   city: string;
   cuisine: string;
   description: string;
+  category?: string;
+  neighborhood?: string;
   lat: number;
   lng: number;
   location: GeoPoint;
@@ -21,19 +23,47 @@ export interface RestaurantDoc {
   open_hours: string;
   is_open: boolean;
   price_band: number;
+  avg_prep_minutes?: number;
+  delivery_available?: boolean;
+  opening_time?: string;
+  closing_time?: string;
+  current_status?: "open" | "closed";
+  min_order_value?: number;
+  delivery_fee?: number;
+  price_category?: string;
+  vegetarian_available?: boolean;
+  jain_friendly_available?: boolean;
+  untrusted_test_data?: boolean;
 }
 
 export interface DishDoc {
   id: string;
   restaurant_id: string;
   name: string;
+  description?: string;
+  category?: string;
+  cuisine?: string;
   veg_type: "veg" | "egg" | "nonveg" | string;
+  vegetarian?: boolean;
+  vegan?: boolean;
+  dietary_tags?: string[];
   jain_friendly: boolean;
+  ingredients?: string[];
   spice_level: number;
   allergens: string[];
+  allergen_warnings?: string[];
+  cross_contamination_status?: "not_verified" | "verified";
+  cross_contamination_note?: string;
   price: number;
+  price_range?: string;
   prep_minutes: number;
   rating: number;
+  available?: boolean;
+  popularity?: number;
+  bestseller?: boolean;
+  serving_size?: string;
+  customization_options?: string[];
+  untrusted_test_data?: boolean;
 }
 
 export interface UserDoc {

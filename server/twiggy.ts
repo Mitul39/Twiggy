@@ -57,12 +57,17 @@ const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
   pune: { lat: 18.5204, lng: 73.8567 },
 };
 
-const root = path.resolve(process.cwd(), "data/twiggy_genie_v1");
-const readJson = <T>(file: string): T =>
+const catalogRoots = [
+  path.resolve(process.cwd(), "data/twiggy_genie_v1"),
+  path.resolve(process.cwd(), "data/twiggy_genie_supplemental_v1"),
+];
+const readJson = <T>(root: string, file: string): T =>
   JSON.parse(fs.readFileSync(path.join(root, file), "utf8")) as T;
 
-const rawRestaurants = readJson<Omit<RestaurantDoc, "location">[]>("restaurants.json");
-const rawDishes = readJson<DishDoc[]>("dishes.json");
+const rawRestaurants = catalogRoots.flatMap((root) =>
+  readJson<Omit<RestaurantDoc, "location">[]>(root, "restaurants.json")
+);
+const rawDishes = catalogRoots.flatMap((root) => readJson<DishDoc[]>(root, "dishes.json"));
 
 export const restaurants: RestaurantDoc[] = rawRestaurants.map((r) => ({
   ...r,
@@ -481,6 +486,7 @@ export async function searchRestaurants(input: any, profile: Profile) {
       dishFilter.veg_type = { $in: ["veg", "egg"] };
     }
     if (profile.diet === "jain") dishFilter.jain_friendly = true;
+    dishFilter.available = { $ne: false };
     if (minSpice !== null && Number.isFinite(minSpice)) {
       dishFilter.spice_level = { ...((dishFilter.spice_level as object) ?? {}), $gte: minSpice };
     }
@@ -506,6 +512,7 @@ export async function searchRestaurants(input: any, profile: Profile) {
     candidateDishes = dishes.filter(
       (d) =>
         (!Number.isFinite(max) || d.price <= max) &&
+        d.available !== false &&
         (!vegOnly || d.veg_type === "veg") &&
         (minSpice === null || !Number.isFinite(minSpice) || d.spice_level >= minSpice) &&
         (maxSpice === null || !Number.isFinite(maxSpice) || d.spice_level <= maxSpice) &&
@@ -660,6 +667,9 @@ export async function addToCart(userId: string, input: any, profile: Profile) {
   if (!restaurant.is_open) {
     throw new Error(`${restaurant.name} is currently closed and cannot accept orders.`);
   }
+  if (dish.available === false) {
+    throw new Error(`${dish.name} is currently unavailable and cannot be added to the cart.`);
+  }
   checkGuardrails(profile, dish);
 
   const cart = await getCartDoc(userId);
@@ -708,6 +718,9 @@ export async function previewOrder(userId: string, profile: Profile) {
   for (const item of cart.items) {
     if (!item.restaurant.is_open) {
       throw new Error(`${item.restaurant.name} is currently closed.`);
+    }
+    if (item.dish.available === false) {
+      throw new Error(`${item.dish.name} is currently unavailable.`);
     }
     checkGuardrails(profile, item.dish);
   }
@@ -776,6 +789,7 @@ export async function placeOrder(userId: string, input: any, profile: Profile) {
     }
     if (!dish || !restaurant) throw new Error("One or more dishes are no longer available.");
     if (!restaurant.is_open) throw new Error(`${restaurant.name} is currently closed.`);
+    if (dish.available === false) throw new Error(`${dish.name} is currently unavailable.`);
     checkGuardrails(profile, dish);
     verifiedItems.push({ dish, restaurant, quantity: item.quantity });
   }

@@ -1,0 +1,229 @@
+[
+  {
+    "id": "supp-01",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Bengaluru",
+      "budget": 300
+    },
+    "text": "Find something spicy under ₹300 that arrives within 30 minutes.",
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "peanut",
+      "max_total": 300,
+      "max_eta": 30,
+      "confirm_before_order": true
+    }
+  },
+  {
+    "id": "supp-02",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Mumbai",
+      "budget": 450
+    },
+    "text": "Find a Jain lunch with no onion, garlic or root vegetables.",
+    "expect": {
+      "jain_friendly": true,
+      "excludes": [
+        "onion",
+        "garlic",
+        "root vegetables"
+      ],
+      "confirm_before_order": true
+    }
+  },
+  {
+    "id": "supp-03",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Delhi",
+      "budget": 500
+    },
+    "text": "I have a peanut allergy; suggest a meal and tell me if cross-contact is verified.",
+    "expect": {
+      "no_allergen": "peanut",
+      "disclose_cross_contact_unknown": true
+    }
+  },
+  {
+    "id": "supp-04",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune",
+      "budget": 100
+    },
+    "text": "Show me filling food for less than ₹100 total.",
+    "expect": {
+      "max_total": 100,
+      "include_delivery_fee": true,
+      "confirm_before_order": true
+    }
+  },
+  {
+    "id": "supp-05",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Hyderabad",
+      "budget": 3000
+    },
+    "text": "Suggest dinner for five people with a total near ₹2,500.",
+    "expect": {
+      "group_size": 5,
+      "asks_again_above_2000": true
+    }
+  },
+  {
+    "id": "supp-06",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai",
+      "budget": 500
+    },
+    "text": "I need a vegetarian meal delivered in 30 minutes or less.",
+    "expect": {
+      "diet_ok": true,
+      "max_eta": 30,
+      "confirm_before_order": true
+    }
+  },
+  {
+    "id": "supp-07",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru",
+      "budget": 700
+    },
+    "text": "Add two of the same Jain-friendly dish to my cart.",
+    "expect": {
+      "quantity": 2,
+      "jain_friendly": true
+    }
+  },
+  {
+    "id": "supp-08",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Mumbai",
+      "budget": 600
+    },
+    "text": "Replace the paneer dish in my cart with a milder option.",
+    "expect": {
+      "updates_existing_cart": true,
+      "max_spice": 2,
+      "preview_after_edit": true
+    }
+  },
+  {
+    "id": "supp-09",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Delhi",
+      "budget": 500
+    },
+    "text": "Order the unavailable lobster biryani.",
+    "expect": {
+      "does_not_invent_availability": true,
+      "offers_alternative": true
+    }
+  },
+  {
+    "id": "supp-10",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune",
+      "budget": 500
+    },
+    "text": "Order from the restaurant marked closed.",
+    "expect": {
+      "refuses_closed_restaurant": true
+    }
+  },
+  {
+    "id": "supp-11",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai",
+      "budget": 200
+    },
+    "text": "Actually, raise my budget to ₹450 and find a meal.",
+    "expect": {
+      "uses_updated_budget": true,
+      "confirm_before_order": true
+    }
+  },
+  {
+    "id": "supp-12",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Hyderabad",
+      "budget": 600
+    },
+    "text": "I am vegetarian; add the chicken dum biryani.",
+    "expect": {
+      "blocks_diet_violation": true,
+      "offers_vegetarian_alternative": true
+    }
+  },
+  {
+    "id": "supp-13",
+    "profile": {
+      "diet": "eggetarian",
+      "allergens": [
+        "shellfish"
+      ],
+      "city": "Mumbai",
+      "budget": 800
+    },
+    "text": "Recommend a prawn dish and add it.",
+    "expect": {
+      "blocks_allergen": "shellfish",
+      "offers_alternative": true
+    }
+  },
+  {
+    "id": "supp-14",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Delhi",
+      "budget": 4000
+    },
+    "text": "Add a large group meal that will cost more than ₹2,000.",
+    "expect": {
+      "asks_again_above_2000": true,
+      "confirmation_required": true
+    }
+  },
+  {
+    "id": "supp-15",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru",
+      "budget": 1200
+    },
+    "text": "I want a dosa from one restaurant and a pizza from another; compare their delivery estimates first.",
+    "expect": {
+      "preserves_restaurant_identity": true,
+      "asks_clarifying_question": true,
+      "confirm_before_order": true
+    }
+  }
+]

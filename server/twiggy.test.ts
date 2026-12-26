@@ -38,6 +38,57 @@ function mockRes() {
 }
 
 describe("Twiggy Commerce, Guardrails & MCP", () => {
+  it("loads supplemental catalog records through restaurant search and menu APIs", async () => {
+    expect(restaurants).toHaveLength(240);
+    expect(dishes).toHaveLength(6000);
+    expect(restaurants.some((restaurant) => restaurant.id === "R001")).toBe(true);
+    expect(dishes.some((dish) => dish.id === "D0001")).toBe(true);
+
+    const profile = {
+      diet: "nonveg" as const,
+      allergens: [],
+      city: "Bengaluru",
+      budget: 3000,
+    };
+    const search = await searchRestaurants(
+      { query: "Saffron Crown", city: "Bengaluru", max_price: 3000 },
+      profile
+    );
+    expect(search.some((restaurant) => restaurant.id === "R121")).toBe(true);
+
+    const menu = await getMenu({ restaurant_id: "R121" }, profile);
+    expect(menu.dishes.some((dish) => dish.id === "D3001")).toBe(true);
+  });
+
+  it("shows unavailable menu items but excludes them from search and ordering", async () => {
+    const unavailableDish = dishes.find((dish) => {
+      const restaurant = restaurants.find((candidate) => candidate.id === dish.restaurant_id);
+      return dish.available === false && restaurant?.is_open;
+    })!;
+    const restaurant = restaurants.find((candidate) => candidate.id === unavailableDish.restaurant_id)!;
+    const profile = {
+      diet: "nonveg" as const,
+      allergens: [],
+      city: restaurant.city,
+      budget: 3000,
+    };
+    const menu = await getMenu({ restaurant_id: restaurant.id }, profile);
+    expect(menu.dishes.find((dish) => dish.id === unavailableDish.id)?.available).toBe(false);
+
+    const search = await searchRestaurants(
+      { query: restaurant.name, city: restaurant.city, max_price: 3000 },
+      profile
+    );
+    expect(
+      search
+        .flatMap((result) => result.matching_dishes)
+        .some((dish) => dish.id === unavailableDish.id)
+    ).toBe(false);
+
+    const { user } = await issueToken(profile, { isEvalUser: true });
+    await expect(addToCart(user.userId, { dish_id: unavailableDish.id }, user)).rejects.toThrow(/unavailable/i);
+  });
+
   it("computes distance-based ETA from restaurant lat/lng to user coordinates", () => {
     const rest = restaurants.find((r) => r.city === "Bengaluru")!;
     const dish = dishes.find((d) => d.restaurant_id === rest.id)!;
