@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   Bot,
@@ -133,6 +133,69 @@ function parseSseChunk(
     }
   }
   return rest;
+}
+
+function renderInlineMarkdown(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith("*") && part.endsWith("*")) {
+      return <em key={index}>{part.slice(1, -1)}</em>;
+    }
+    return part;
+  });
+}
+
+function renderAssistantMarkdown(text: string): ReactNode[] {
+  const blocks: ReactNode[] = [];
+  let paragraph: string[] = [];
+  let listItems: string[] = [];
+
+  const flushParagraph = () => {
+    if (paragraph.length === 0) return;
+    blocks.push(
+      <p key={`paragraph-${blocks.length}`}>
+        {paragraph.map((line, index) => (
+          <Fragment key={index}>
+            {index > 0 && <br />}
+            {renderInlineMarkdown(line)}
+          </Fragment>
+        ))}
+      </p>
+    );
+    paragraph = [];
+  };
+
+  const flushList = () => {
+    if (listItems.length === 0) return;
+    blocks.push(
+      <ul key={`list-${blocks.length}`}>
+        {listItems.map((item, index) => (
+          <li key={index}>{renderInlineMarkdown(item)}</li>
+        ))}
+      </ul>
+    );
+    listItems = [];
+  };
+
+  for (const line of text.split(/\r?\n/)) {
+    const listItem = line.match(/^\s*[-*]\s+(.+)$/);
+    if (listItem) {
+      flushParagraph();
+      listItems.push(listItem[1]);
+    } else if (line.trim() === "") {
+      flushList();
+      flushParagraph();
+    } else {
+      flushList();
+      paragraph.push(line);
+    }
+  }
+
+  flushList();
+  flushParagraph();
+  return blocks;
 }
 
 export default function Home() {
@@ -798,7 +861,11 @@ export default function Home() {
                 </div>
                 <div className={`bubble ${m.error ? "bubble-error" : ""}`}>
                   <div className="bubble-text">
-                    {m.text || (busy ? "Thinking…" : "")}
+                    {m.role === "assistant" ? (
+                      renderAssistantMarkdown(m.text || (busy ? "Thinking…" : ""))
+                    ) : (
+                      m.text
+                    )}
                   </div>
                   {m.trace && m.trace.length > 0 && (
                     <div className="trace">
