@@ -45,10 +45,10 @@ export type AgentTurnResult = {
   model: string;
 };
 
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const MAX_TOOL_STEPS = 8;
 
-// Gemini 2.5 Flash standard paid pricing approximation (USD per 1M tokens) for honest eval reporting.
+// Gemini 3.5 Flash-Lite standard paid pricing approximation (USD per 1M tokens) for honest eval reporting.
 const INPUT_COST_PER_1M = 0.3;
 const OUTPUT_COST_PER_1M = 2.5;
 
