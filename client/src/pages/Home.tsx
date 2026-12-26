@@ -180,6 +180,16 @@ function renderAssistantMarkdown(text: string): ReactNode[] {
   };
 
   for (const line of text.split(/\r?\n/)) {
+    const heading = line.match(/^\s*#{1,6}\s+(.+)$/);
+    if (heading) {
+      flushList();
+      flushParagraph();
+      blocks.push(
+        <h3 key={`heading-${blocks.length}`}>{renderInlineMarkdown(heading[1])}</h3>
+      );
+      continue;
+    }
+
     const listItem = line.match(/^\s*[-*]\s+(.+)$/);
     if (listItem) {
       flushParagraph();

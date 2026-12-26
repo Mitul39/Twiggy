@@ -5,7 +5,7 @@
 .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
 .auth-btn{display:flex;align-items:center;gap:6px;border:1px solid #e2d8cc;background:#fff;color:#4f463e;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer}.auth-btn:hover{border-color:#f45b2b;color:#f45b2b}
 .env-banner{display:flex;gap:8px;align-items:flex-start;max-width:650px;background:#fff6e5;border:1px solid #f0d08a;color:#7a5311;padding:10px 13px;border-radius:12px;font-size:12px;margin-bottom:18px}.env-banner code{background:#f5e6c5;padding:1px 4px;border-radius:4px;font-size:11px}
-.bubble-text{white-space:pre-wrap;line-height:1.5}.bubble-text p{margin:0 0 .65em}.bubble-text p:last-child{margin-bottom:0}.bubble-text strong{font-weight:700;color:#332c27}.bubble-text ul,.bubble-text ol{margin:.4em 0;padding-left:1.3em}.bubble-text ul{list-style:disc}.bubble-text ol{list-style:decimal}.bubble-text li+li{margin-top:.25em}
+.bubble-text{white-space:pre-wrap;line-height:1.5}.bubble-text p{margin:0 0 .65em}.bubble-text p:last-child{margin-bottom:0}.bubble-text h3{font-size:1.05em;font-weight:700;margin:0 0 .45em}.bubble-text strong{font-weight:700;color:#332c27}.bubble-text ul,.bubble-text ol{margin:.4em 0;padding-left:1.3em}.bubble-text ul{list-style:disc}.bubble-text ol{list-style:decimal}.bubble-text li+li{margin-top:.25em}
 .bubble-error{border-color:#f1b8b8;background:#fff5f5;color:#8e2a2a}
 .trace .trace-ok{color:#2e7d52}.trace .trace-pending{color:#b66f1c}.trace .trace-err{color:#b53838}
 .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
